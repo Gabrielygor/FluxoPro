@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FluxoPro | Gestão Financeira</title>
+<meta name="description" content="FluxoPro — gestão financeira: recebimentos, pagamentos, cheques e fluxo de caixa.">
+<meta name="theme-color" content="#0d1523">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FluxoPro">
+<style>
+:root{--bg:#090e18;--panel:#111a2a;--panel2:#152238;--line:#24344d;--text:#edf4ff;--muted:#91a2bc;--blue:#3185ff;--cyan:#26c6da;--green:#21c58a;--red:#ff657a;--yellow:#f5bd4f;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;min-height:40px;background:var(--blue);color:white;font-weight:650}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.secondary{background:#20314b;color:#dce9ff;border:1px solid #304765}
+button.danger{background:#492332;color:#ffb6c0;border:1px solid #6c3043}
+button.block{width:100%}
+a{color:#69a9ff}
+.hidden{display:none!important}
+.small{font-size:12px;color:#8192aa;line-height:1.5}
+.muted{color:var(--muted)}
+.brand{display:flex;gap:12px;align-items:center;font-size:21px;font-weight:800;letter-spacing:.2px}
+.logo{width:40px;height:40px;flex:none;border-radius:12px;background:linear-gradient(135deg,#3185ff,#26c6da);display:grid;place-items:center;font-weight:900;color:#06111f}
+.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:12px;color:#a9bad2;font-weight:650}
+.field input,.field select,.field textarea{width:100%;background:#0b1422;border:1px solid #2b3d57;border-radius:8px;padding:11px;color:var(--text);outline:none;min-height:44px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.field .hint-val{font-size:12px;color:#8da1bd;min-height:16px}
+.field .hint-val.bad{color:var(--red)}
+.form-msg{margin:16px 0 0;padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.45;background:#482330;color:#ffc2cc;border:1px solid #6c3043}
+.form-msg.ok{background:#123c34;color:#8df0c7;border-color:#267c65}
+
+/* ---------- Layout do app ---------- */
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{background:#0d1523;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow:auto}
+.sidebar .brand{padding:0 8px}
+.nav{display:grid;gap:6px}
+.nav button{background:transparent;color:#9eafc8;text-align:left;padding:12px;border-radius:9px;font-weight:600;display:flex;align-items:center}
+.nav button b{font-weight:600}
+.nav button i{display:none;font-style:normal}
+.nav button.active,.nav button:hover{background:#172944;color:#fff}
+.nav button span{display:inline-block;width:25px}
+.side-bottom{margin-top:auto;display:grid;gap:10px;padding:10px}
+main{padding:28px;max-width:1500px;width:100%;margin:auto;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.top h1{font-size:25px;margin:0 0 5px}.top p{margin:0;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.card{background:linear-gradient(145deg,#131f32,#101827);border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}
+.kpi-label{font-size:12px;color:var(--muted);margin-bottom:10px}
+.kpi{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.kpi-sub{font-size:11px;color:#8da1bd;margin-top:7px}
+.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:#69a9ff}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.section-title h2{font-size:15px;margin:0}.section-title small{color:var(--muted)}
+.bars{height:210px;display:flex;align-items:end;gap:12px;padding:12px 4px 0;border-bottom:1px solid var(--line)}
+.bar-group{flex:1;display:flex;gap:4px;align-items:end;justify-content:center;height:100%;position:relative}
+.bar{width:35%;max-width:26px;border-radius:5px 5px 0 0;background:var(--blue);min-height:2px}
+.bar.out{background:#e45c77}
+.bar-label{position:absolute;bottom:-23px;font-size:10px;color:var(--muted)}
+.legend{display:flex;gap:16px;margin-top:30px;font-size:11px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.summary-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.table-card{margin-top:15px}.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{padding:12px 10px;border-bottom:1px solid #223149;text-align:left;white-space:nowrap}
+td.wrap{white-space:normal;max-width:340px;overflow-wrap:anywhere}
+th{font-size:11px;color:#93a7c3;font-weight:700}td{font-size:12px}
+tbody tr:hover{background:#ffffff08}
+td.acts{display:flex;gap:6px}
+.pill{padding:5px 8px;border-radius:20px;font-size:10px;font-weight:750;background:#24344d;color:#c5d5eb}
+.pill.Pago,.pill.Recebido,.pill.Compensado{background:#123c34;color:#65e4b2}
+.pill.Pendente{background:#463719;color:#ffd36f}
+.pill.Atrasado,.pill.Devolvido{background:#482330;color:#ff9eae}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}
+.toolbar input,.toolbar select{background:#0d1726;border:1px solid #2b3d57;border-radius:8px;padding:9px;color:#eaf2ff;min-height:40px}
+.toolbar input{min-width:190px}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.notice{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;border-color:#6d5522;background:linear-gradient(145deg,#1d1a14,#14161c)}
+.notice p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.notice .actions button{min-height:40px}
+
+/* ---------- Aba Dados ---------- */
+.dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dados .card p{margin:0 0 12px;color:var(--muted);line-height:1.5;font-size:13px}
+.dados .card .btns{display:grid;gap:8px}
+.dados .card .btns button{min-height:44px}
+.info-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.info-row:first-of-type{border-top:0}
+.warn-box{padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.5;background:#2a2212;color:#ffe2a3;border:1px solid #6d5522;margin-bottom:12px}
+.ok-box{padding:11px 13px;border-radius:9px;font-size:13px;background:#123c34;color:#8df0c7;border:1px solid #267c65}
+
+/* ---------- Modal ---------- */
+.modal-back{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:15px;z-index:20}
+.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#111c2d;border:1px solid #304663;border-radius:15px;padding:22px;box-shadow:0 20px 80px #0009}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h2{margin:0;font-size:18px}
+.modal-head button{min-width:44px;min-height:44px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.form-grid .full{grid-column:1/-1}
+.modal-actions{display:flex;justify-content:end;gap:8px;margin-top:15px}
+.modal-actions button{min-height:44px}
+
+/* ---------- Avisos ---------- */
+.toast{position:fixed;right:20px;bottom:20px;background:#153d35;color:#8df0c7;border:1px solid #267c65;padding:12px 16px;border-radius:10px;z-index:40;max-width:calc(100vw - 40px)}
+.toast.err{background:#3d1520;color:#ffb6c0;border-color:#7c2638}
+.banner{position:sticky;top:0;z-index:30;padding:10px 16px;padding-top:calc(10px + var(--sat));font-size:13px;line-height:1.45;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;background:#482330;color:#ffc2cc;border-bottom:1px solid #6c3043}
+.banner button{padding:6px 14px;min-height:36px}
+.fab{display:none}
+footer.note{margin-top:18px;font-size:11px;color:#7588a4;line-height:1.5}
+
+@media(max-width:950px){
+ .app{grid-template-columns:1fr}
+ .sidebar{position:static;height:auto;padding:12px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}
+ .sidebar .brand{padding:5px}
+ main{padding:18px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .two,.dados{grid-template-columns:1fr}
+}
+
+/* ---------- Celular: estilo app ---------- */
+@media(max-width:760px){
+ body{font-size:15px}
+ .sidebar{position:sticky;top:0;z-index:15;flex-direction:row;align-items:center;padding:8px 12px;padding-top:calc(8px + var(--sat))}
+ .sidebar .brand{font-size:18px}.sidebar .logo{width:34px;height:34px}
+ .side-bottom{display:none}
+ .nav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(6,1fr);gap:0;background:#0d1523f5;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:4px 4px calc(4px + var(--sab))}
+ .nav button{flex-direction:column;justify-content:center;gap:2px;text-align:center;padding:6px 2px;min-height:54px;border-radius:10px;font-size:10px;min-width:0}
+ .nav button span{width:auto;font-size:18px;line-height:1}
+ .nav button b{display:none}
+ .nav button i{display:block;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .nav button.active,.nav button:hover{background:transparent;color:#69a9ff}
+ main{padding:16px 14px calc(96px + var(--sab))}
+ .top{align-items:flex-start;flex-direction:column;margin-bottom:16px}
+ .top h1{font-size:22px}
+ .actions{width:100%}.actions button{flex:1;min-height:44px}
+ #newBtn{display:none}
+ .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:calc(76px + var(--sab));z-index:16;width:58px;height:58px;border-radius:50%;font-size:26px;padding:0;box-shadow:0 10px 30px #0009,0 0 0 1px #ffffff14}
+ .toast{left:14px;right:14px;bottom:calc(150px + var(--sab));max-width:none}
+ .grid{gap:9px}.card{padding:13px}.kpi{font-size:19px}
+ /* inputs com 16px evitam o zoom automático do iOS */
+ input,select,textarea,.field input,.field select,.field textarea,.toolbar input,.toolbar select{font-size:16px}
+ .toolbar input{min-width:0;flex:1 1 100%}.toolbar select{flex:1}.toolbar button{min-height:44px}
+ .toolbar select,.toolbar input{min-height:44px}
+ td.acts button{min-height:44px;min-width:44px}
+ /* tabelas viram lista de cards */
+ table{min-width:0}
+ .table-wrap{overflow:visible}
+ table thead{display:none}
+ table,tbody,tr,td{display:block;width:100%}
+ tbody tr{background:#0d1726;border:1px solid #223149;border-radius:12px;padding:6px 12px;margin-bottom:10px}
+ tbody tr:hover{background:#0d1726}
+ td{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #1b293e;padding:9px 0;white-space:normal;text-align:right;font-size:14px;overflow-wrap:anywhere}
+ td:last-child{border-bottom:0}
+ td::before{content:attr(data-label);color:#93a7c3;font-size:12px;font-weight:700;text-align:left;flex:none}
+ td.wrap{max-width:none}
+ td.empty,td.empty::before{display:block;text-align:center;content:none}
+ td.acts{justify-content:flex-end}
+ td.acts::before{content:none}
+ td.acts button{flex:1}
+ /* modal vira bottom sheet */
+ .modal-back{place-items:end stretch;padding:0}
+ .modal{width:100%;max-height:94dvh;border-radius:18px 18px 0 0;border-bottom:0;padding:18px 16px calc(18px + var(--sab))}
+ .form-grid{grid-template-columns:1fr}
+ .modal-actions{position:sticky;bottom:calc(-18px - var(--sab));background:#111c2d;padding:10px 0 calc(4px + var(--sab));margin-bottom:calc(-18px - var(--sab))}
+ .modal-actions button{flex:1}
+ .bars{gap:6px}
+ .notice .actions{width:100%}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="corruptBar" class="banner hidden" role="alert"></div>
+
+<div id="app" class="app">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">F</div><div>Fluxo<span style="color:#56a4ff">Pro</span><div class="muted" style="font-size:10px;font-weight:500">GESTÃO FINANCEIRA</div></div></div>
+  <nav class="nav" id="nav" aria-label="Navegação principal">
+   <button type="button" class="active" data-page="dashboard"><span>▦</span><b>Visão geral</b><i>Início</i></button>
+   <button type="button" data-page="recebimentos"><span>↙</span><b>Recebimentos</b><i>Receber</i></button>
+   <button type="button" data-page="pagamentos"><span>↗</span><b>Pagamentos</b><i>Pagar</i></button>
+   <button type="button" data-page="cheques"><span>▤</span><b>Cheques</b><i>Cheques</i></button>
+   <button type="button" data-page="fluxo"><span>⌁</span><b>Fluxo de caixa</b><i>Fluxo</i></button>
+   <button type="button" data-page="dados"><span>⛁</span><b>Dados e backup</b><i>Dados</i></button>
+  </nav>
+  <div class="side-bottom"><div class="small">Dados salvos somente neste aparelho.<br><span id="today"></span></div></div>
+ </aside>
+ <main>
+  <div class="top"><div><h1 id="pageTitle">Visão geral</h1><p id="pageSub">Acompanhe a saúde financeira da sua empresa.</p></div>
+   <div class="actions"><button type="button" id="newBtn">＋ Novo lançamento</button></div></div>
+  <div id="content"></div>
+  <footer class="note">Os dados ficam salvos somente neste aparelho, neste navegador. Faça backup com frequência na aba “Dados”.</footer>
+ </main>
+ <button type="button" id="fab" class="fab" aria-label="Novo lançamento">＋</button>
+</div>
+
+<input type="file" id="restoreFile" accept=".json,.txt,application/json,text/plain" hidden>
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   FluxoPro — app 100% local (JavaScript puro, dados no localStorage)
+   ===================================================================== */
+
+// ---------- Constantes ----------
+const KEY = 'fluxopro_v2';                              // dados atuais
+const KEY_CORRUPT = 'fluxopro_v2_corrompido';           // cópia bruta de dados ilegíveis
+const KEY_BEFORE_RESTORE = 'fluxopro_v2_antes_restauracao';
+const KEY_LAST_BACKUP = 'fluxopro_v2_ultimo_backup';
+const LEGACY_KEY = 'fluxopro_demo_v1';                  // versão antiga (demonstração)
+const OLD_CACHE_PREFIX = 'fluxopro_cache_';             // cópia local da versão online anterior
+const BACKUP_DAYS = 7;
+const TABLES = ['recebimentos', 'pagamentos', 'cheques'];
+const PAGES = ['dashboard', ...TABLES, 'fluxo', 'dados'];
+const FIELDS = {
+  recebimentos: ['descricao', 'parte', 'categoria', 'valor', 'prevista', 'efetiva', 'forma', 'status', 'obs'],
+  pagamentos:   ['descricao', 'parte', 'categoria', 'valor', 'prevista', 'efetiva', 'forma', 'status', 'obs'],
+  cheques:      ['tipo', 'descricao', 'numero', 'banco', 'valor', 'emissao', 'vencimento', 'compensacao', 'status', 'obs']
+};
+const DATE_FIELDS = new Set(['prevista', 'efetiva', 'emissao', 'vencimento', 'compensacao']);
+const STATUS = {
+  recebimentos: ['Pendente', 'Recebido', 'Atrasado', 'Cancelado'],
+  pagamentos:   ['Pendente', 'Pago', 'Atrasado', 'Cancelado'],
+  cheques:      ['Pendente', 'Compensado', 'Devolvido', 'Cancelado']
+};
+/** Status "concluído" de cada tipo e o campo de data que ele exige. */
+const DONE = { recebimentos: ['Recebido', 'efetiva'], pagamentos: ['Pago', 'efetiva'], cheques: ['Compensado', 'compensacao'] };
+const FORMAS = ['Pix', 'Dinheiro', 'Cartão', 'Transferência', 'Boleto', 'Cheque', 'Outro'];
+const TIPOS_CHEQUE = ['A receber', 'A pagar'];
+const TYPE_LABEL = { recebimentos: 'Recebimento', pagamentos: 'Pagamento', cheques: 'Cheque' };
+const TITLES = {
+  dashboard: ['Visão geral', 'Acompanhe a saúde financeira da sua empresa.'],
+  recebimentos: ['Recebimentos', 'Controle de valores a receber e recebidos.'],
+  pagamentos: ['Pagamentos', 'Controle de contas a pagar e pagamentos realizados.'],
+  cheques: ['Cheques', 'Acompanhe cheques recebidos, emitidos e compensados.'],
+  fluxo: ['Fluxo de caixa', 'Compare entradas e saídas realizadas e previstas por mês.'],
+  dados: ['Dados e backup', 'Backup, restauração, planilha e instalação do app.']
+};
+
+// ---------- Utilidades ----------
+const $ = id => document.getElementById(id);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+/** Escapa qualquer valor antes de colocá-lo em innerHTML, atributos ou <textarea>. */
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC_MAP[c]);
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+/** Soma em centavos para não acumular erro de ponto flutuante. */
+const sum = arr => arr.reduce((s, x) => s + Math.round(num(x.valor) * 100), 0) / 100;
+const money = v => num(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/** Data de hoje no fuso local (toISOString usaria UTC e erraria à noite no Brasil). */
+const today = () => ymd(new Date());
+const monthKey = (year, monthIndex) => `${year}-${pad(monthIndex + 1)}`;
+const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const fmt = d => isDate(d) ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '—';
+const fmtDateTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); };
+const total = d => TABLES.reduce((s, t) => s + d[t].length, 0);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+  : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+
+/** Aceita "1234,56", "1.234,56", "1234.56", "1.234", "R$ 10". Retorna NaN se inválido. */
+function parseMoney(s) {
+  let t = String(s ?? '').replace(/R\$|\s/g, '');
+  if (!t) return NaN;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if ((t.match(/\./g) || []).length > 1 || /^\d{1,3}\.\d{3}$/.test(t)) t = t.replace(/\./g, ''); // "1.234" = mil duzentos e trinta e quatro
+  if (!/^\d+(\.\d+)?$/.test(t)) return NaN;
+  return Math.round(Number(t) * 100) / 100;
+}
+const moneyInput = v => (v === undefined || v === null || v === '') ? '' : num(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function storageErrMsg(e) {
+  const name = e && e.name, m = String((e && e.message) || e || '');
+  if (name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota/i.test(m))
+    return 'O espaço de armazenamento do navegador está cheio.';
+  if (name === 'SecurityError') return 'O navegador bloqueou o armazenamento (modo anônimo ou cookies/dados de sites desativados).';
+  return 'O navegador recusou a gravação (' + (m || name || 'erro desconhecido') + ').';
+}
+function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return null; } catch (e) { return storageErrMsg(e); } }
+
+// ---------- Estado ----------
+const emptyData = () => ({ recebimentos: [], pagamentos: [], cheques: [] });
+let data = emptyData();
+let page = 'dashboard';
+let filters = { q: '', status: '' };
+let editing = null;                 // {type, id} ou null
+let deferredInstall = null;
+let justInstalled = false;
+let persisted = null;               // resultado de navigator.storage.persisted()
+let persistTries = 0;               // pede no máximo 2 vezes por sessão (início e primeira gravação)
+let blockSave = null;               // motivo para não gravar (ex.: dados ilegíveis sem cópia)
+
+// ---------- Normalização (usada na leitura, migração e restauração) ----------
+/** Deixa um registro no formato atual. Registros já válidos saem idênticos. */
+function normalizeItem(type, x) {
+  const out = { id: (typeof x.id === 'string' && x.id.trim()) ? x.id : (typeof x.id === 'number' ? String(x.id) : newId()) };
+  for (const k of FIELDS[type]) {
+    const v = x[k];
+    if (k === 'valor') {
+      const n = typeof v === 'string' ? parseMoney(v) : Number(v);
+      out.valor = Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
+    } else if (DATE_FIELDS.has(k)) {
+      out[k] = isDate(v) ? v : null;
+    } else if (k === 'status') {
+      out.status = STATUS[type].includes(v) ? v : 'Pendente';
+    } else if (k === 'tipo') {
+      out.tipo = TIPOS_CHEQUE.includes(v) ? v : 'A receber';
+    } else if (k === 'descricao') {
+      out.descricao = String(v ?? '').trim() || '(sem descrição)';
+    } else {
+      const s = v === null || v === undefined ? '' : String(v).trim();
+      out[k] = s === '' ? null : s;
+    }
+  }
+  out.created_at = typeof x.created_at === 'string' ? x.created_at : new Date().toISOString();
+  out.updated_at = typeof x.updated_at === 'string' ? x.updated_at : out.created_at;
+  return out;
+}
+
+/** Converte qualquer formato conhecido ({recebimentos, pagamentos, cheques}) para o atual.
+ *  Listas ausentes viram listas vazias; ids repetidos ou ausentes são gerados. */
+function normalizeData(obj) {
+  const out = emptyData();
+  let skipped = 0;
+  const seen = new Set();
+  for (const t of TABLES) {
+    const list = obj && Array.isArray(obj[t]) ? obj[t] : [];
+    for (const x of list) {
+      if (!x || typeof x !== 'object' || Array.isArray(x)) { skipped++; continue; }
+      const item = normalizeItem(t, x);
+      if (seen.has(item.id)) item.id = newId();
+      seen.add(item.id);
+      out[t].push(item);
+    }
+  }
+  return { data: out, skipped };
+}
+const looksLikeData = o => !!o && typeof o === 'object' && !Array.isArray(o) && TABLES.some(t => Array.isArray(o[t]));
+const serialize = d => JSON.stringify({ versao: 2, recebimentos: d.recebimentos, pagamentos: d.pagamentos, cheques: d.cheques });
+
+// ---------- Leitura segura ----------
+/** Lê a chave principal sem efeitos colaterais. */
+function readStore() {
+  let raw;
+  try { raw = localStorage.getItem(KEY); } catch (e) { return { state: 'blocked', error: storageErrMsg(e) }; }
+  if (raw === null) return { state: 'missing' };
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch { return { state: 'corrupt', raw }; }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { state: 'corrupt', raw };
+  return { state: 'ok', data: normalizeData(parsed).data };
+}
+
+function loadAtStartup() {
+  const r = readStore();
+  if (r.state === 'ok') { data = r.data; return; }
+  if (r.state === 'blocked') { blockSave = r.error; showBanner(`Não foi possível acessar o armazenamento do navegador: ${esc(r.error)} Nada será salvo enquanto isso não for resolvido.`); return; }
+  if (r.state === 'corrupt') {
+    // NÃO sobrescreve: guarda o conteúdo bruto e começa vazio.
+    const err = lsGet(KEY_CORRUPT) === r.raw ? null : lsSet(KEY_CORRUPT, r.raw);
+    data = emptyData();
+    if (err) {
+      blockSave = 'Os dados salvos estão danificados e não foi possível guardar uma cópia deles. Para não apagar nada, o app não vai gravar novos lançamentos.';
+      showBanner(`⚠ Os dados salvos neste aparelho estão danificados e não puderam ser lidos. Para não perder nada, novos lançamentos <b>não</b> serão gravados (${esc(err)}).`);
+    } else {
+      showBanner(`⚠ Os dados salvos neste aparelho estavam danificados e não puderam ser lidos. O conteúdo original foi preservado (aba Dados → “Dados danificados”). O app começou vazio: se você tem um backup, restaure-o na aba Dados.`);
+    }
+    return;
+  }
+  // Primeira vez com a versão nova: migra dados antigos, se existirem.
+  migrateOld();
+}
+
+function migrateOld() {
+  let source = null, label = '';
+  const legacyRaw = lsGet(LEGACY_KEY);
+  if (legacyRaw) {
+    try { const o = JSON.parse(legacyRaw); if (looksLikeData(o)) { source = o; label = 'da versão antiga'; } } catch { /* ilegível: deixa a chave antiga intacta */ }
+  }
+  if (!source) {
+    // Cópia local deixada pela versão online anterior (a mais recente, se houver).
+    let best = null;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(OLD_CACHE_PREFIX) || k.endsWith('_membros')) continue;
+        try { const o = JSON.parse(localStorage.getItem(k)); if (o && looksLikeData(o.data) && (!best || num(o.at) > num(best.at))) best = o; } catch { /* ignora */ }
+      }
+    } catch { /* ignora */ }
+    if (best) { source = best.data; label = 'da versão online anterior (última cópia neste aparelho)'; }
+  }
+  if (!source) return;
+  const next = normalizeData(source).data;
+  if (!total(next)) return;
+  const err = lsSet(KEY, serialize(next));
+  data = next;
+  if (err) { toast('Dados antigos carregados, mas não foi possível gravá-los: ' + err, true); return; }
+  setTimeout(() => toast(`${plural(total(next), 'lançamento', 'lançamentos')} ${label} ${total(next) === 1 ? 'foi trazido' : 'foram trazidos'} para esta versão.`), 300);
+}
+
+// ---------- Gravação ----------
+/** Tenta gravar o novo estado. Só substitui os dados em memória se a gravação der certo.
+ *  Retorna null em caso de sucesso ou a mensagem de erro. */
+function persist(next) {
+  if (blockSave) return blockSave;
+  const err = lsSet(KEY, serialize(next));
+  if (err) return err + ' Nada foi salvo.';
+  data = next;
+  if (persisted === false && persistTries < 2) askPersist();
+  return null;
+}
+function withList(type, list) { return { ...data, [type]: list }; }
+
+async function askPersist() {
+  if (!navigator.storage || !navigator.storage.persist) return;
+  persistTries++;
+  try {
+    persisted = await navigator.storage.persisted();
+    if (!persisted) persisted = await navigator.storage.persist();
+  } catch { /* ignora */ }
+  if (page === 'dados') render();
+}
+
+// ---------- Avisos ----------
+function showBanner(html) { const b = $('corruptBar'); b.innerHTML = html + ' <button type="button" class="secondary" data-action="close-banner">Entendi</button>'; b.classList.remove('hidden'); }
+function toast(s, isErr) {
+  const t = $('toast');
+  t.textContent = s;
+  t.classList.toggle('err', !!isErr);
+  t.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.add('hidden'), isErr ? 6000 : 2800);
+}
+
+// ---------- Navegação por hash (botão voltar do Android funciona entre as abas) ----------
+function pageFromHash() { const h = decodeURIComponent(location.hash.slice(1)); return PAGES.includes(h) ? h : 'dashboard'; }
+function goTo(p) {
+  if (!PAGES.includes(p)) p = 'dashboard';
+  if (pageFromHash() === p && location.hash) { window.scrollTo(0, 0); return; }
+  location.hash = p;   // dispara hashchange → showPage
+}
+function showPage(p) {
+  if (p !== page) filters = { q: '', status: '' };
+  page = p;
+  $$('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  window.scrollTo(0, 0);
+  render(true);
+}
+
+// ---------- Renderização ----------
+function render(full) {
+  $('pageTitle').textContent = TITLES[page][0];
+  $('pageSub').textContent = TITLES[page][1];
+  const noNew = page === 'dados';
+  $('newBtn').classList.toggle('hidden', noNew);
+  $('fab').classList.toggle('hidden', noNew);
+  const content = $('content');
+  if (TABLES.includes(page)) {
+    const tbody = $('rows');
+    // Atualiza só as linhas para não perder o foco/estado da busca enquanto digita.
+    if (!full && tbody && tbody.dataset.type === page) { tbody.innerHTML = listRows(page); return; }
+    content.innerHTML = listPage(page);
+    return;
+  }
+  content.innerHTML = page === 'fluxo' ? cashflow() : page === 'dados' ? dadosPage() : dashboard();
+}
+
+function statusPill(s) { const v = s || 'Pendente'; return `<span class="pill ${esc(v)}">${esc(v)}</span>`; }
+
+function filteredRows(type) {
+  const q = filters.q.trim().toLowerCase(), s = filters.status;
+  return data[type].filter(x => {
+    if (s && (x.status || 'Pendente') !== s) return false;
+    if (!q) return true;
+    return FIELDS[type].some(k => String(DATE_FIELDS.has(k) ? fmt(x[k]) : k === 'valor' ? money(x.valor) : x[k] ?? '').toLowerCase().includes(q));
+  });
+}
+
+function listRows(type) {
+  const isC = type === 'cheques';
+  const rows = filteredRows(type);
+  if (!rows.length) {
+    const msg = data[type].length ? 'Nenhum lançamento encontrado com esses filtros.' : 'Nenhum lançamento cadastrado.';
+    return `<tr><td colspan="6" class="empty">${msg}</td></tr>`;
+  }
+  return rows.map(x => `<tr>
+    <td class="wrap" data-label="Descrição">${esc(x.descricao || '—')}</td>
+    <td class="wrap" data-label="${isC ? 'Tipo' : 'Pessoa / origem'}"><span>${esc((isC ? x.tipo : x.parte) || '—')}${isC && x.numero ? `<br><span class="muted">Nº ${esc(x.numero)}${x.banco ? ' • ' + esc(x.banco) : ''}</span>` : ''}</span></td>
+    <td data-label="Valor">${money(x.valor)}</td>
+    <td data-label="${isC ? 'Vencimento' : 'Data prevista'}">${fmt(isC ? x.vencimento : x.prevista)}</td>
+    <td data-label="Status">${statusPill(x.status)}</td>
+    <td class="acts"><button type="button" class="secondary" data-action="edit" data-type="${type}" data-id="${esc(x.id)}">Editar</button><button type="button" class="danger" data-action="del" data-type="${type}" data-id="${esc(x.id)}">Excluir</button></td></tr>`).join('');
+}
+
+function listPage(type) {
+  const isC = type === 'cheques';
+  const opts = STATUS[type].map(x => `<option value="${esc(x)}" ${filters.status === x ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  return `<div class="card table-card"><div class="toolbar">
+    <input id="search" type="search" placeholder="Buscar lançamento..." value="${esc(filters.q)}" aria-label="Buscar">
+    <select id="statusFilter" aria-label="Filtrar por status"><option value="">Todos os status</option>${opts}</select>
+    <button type="button" data-action="new" data-type="${type}">＋ Adicionar</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Descrição</th><th>${isC ? 'Tipo' : 'Pessoa / origem'}</th><th>Valor</th><th>${isC ? 'Vencimento' : 'Data'}</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody id="rows" data-type="${type}">${listRows(type)}</tbody></table></div></div>`;
+}
+
+// ---------- Backup: datas ----------
+function lastBackup() { const v = lsGet(KEY_LAST_BACKUP); const d = v ? new Date(v) : null; return d && !isNaN(d) ? d : null; }
+function daysSince(d) { return Math.floor((Date.now() - d.getTime()) / 86400000); }
+function backupNotice() {
+  if (!total(data)) return '';
+  const last = lastBackup();
+  if (last && daysSince(last) <= BACKUP_DAYS) return '';
+  const when = last ? `Seu último backup foi há ${plural(daysSince(last), 'dia', 'dias')}.` : 'Você ainda não fez nenhum backup.';
+  return `<div class="card notice"><div><b>Lembrete de backup</b><p>${when} Os dados ficam só neste aparelho: guarde uma cópia no Google Drive, WhatsApp ou e-mail.</p></div>
+    <div class="actions"><button type="button" class="secondary" data-action="goto-dados">Ver opções</button><button type="button" data-action="backup">⇩ Fazer backup agora</button></div></div>`;
+}
+
+function dashboard() {
+  const open = x => ['Pendente', 'Atrasado'].includes(x.status || 'Pendente');
+  const pendingRec = sum(data.recebimentos.filter(open));
+  const pendingPag = sum(data.pagamentos.filter(open));
+  const received = sum(data.recebimentos.filter(x => x.status === 'Recebido'));
+  const paid = sum(data.pagamentos.filter(x => x.status === 'Pago'));
+  const now = new Date();
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+    const key = monthKey(d.getFullYear(), d.getMonth());
+    return {
+      label: d.toLocaleDateString('pt-BR', { month: 'short' }),
+      r: sum(data.recebimentos.filter(x => (x.efetiva || '').startsWith(key) && x.status === 'Recebido')),
+      p: sum(data.pagamentos.filter(x => (x.efetiva || '').startsWith(key) && x.status === 'Pago'))
+    };
+  });
+  const max = Math.max(1, ...months.flatMap(x => [x.r, x.p]));
+  const chqRec = sum(data.cheques.filter(x => x.tipo === 'A receber' && x.status === 'Pendente'));
+  const chqPag = sum(data.cheques.filter(x => x.tipo === 'A pagar' && x.status === 'Pendente'));
+  return `${backupNotice()}<div class="grid">
+ <div class="card"><div class="kpi-label">A receber (em aberto)</div><div class="kpi blue">${money(pendingRec)}</div><div class="kpi-sub">Valores pendentes ou atrasados</div></div>
+ <div class="card"><div class="kpi-label">Recebido</div><div class="kpi green">${money(received)}</div><div class="kpi-sub">Total marcado como recebido</div></div>
+ <div class="card"><div class="kpi-label">A pagar (em aberto)</div><div class="kpi yellow">${money(pendingPag)}</div><div class="kpi-sub">Contas pendentes ou atrasadas</div></div>
+ <div class="card"><div class="kpi-label">Pago</div><div class="kpi red">${money(paid)}</div><div class="kpi-sub">Total marcado como pago</div></div></div>
+ <div class="two"><div class="card"><div class="section-title"><h2>Movimentação realizada</h2><small>Últimos 6 meses</small></div>
+  <div class="bars">${months.map(m => `<div class="bar-group" title="${esc(m.label)}: entradas ${esc(money(m.r))} • saídas ${esc(money(m.p))}"><div class="bar" style="height:${m.r / max * 85}%"></div><div class="bar out" style="height:${m.p / max * 85}%"></div><span class="bar-label">${esc(m.label)}</span></div>`).join('')}</div>
+  <div class="legend"><span><i class="dot" style="background:#3185ff"></i>Entradas</span><span><i class="dot" style="background:#e45c77"></i>Saídas</span></div></div>
+ <div class="card"><div class="section-title"><h2>Resumo do caixa</h2><small>Acumulado cadastrado</small></div>
+  <div style="font-size:12px;color:var(--muted)">Saldo realizado</div>
+  <div class="kpi ${(received - paid) >= 0 ? 'green' : 'red'}" style="font-size:29px;margin:8px 0 20px">${money(received - paid)}</div>
+  <div class="summary-row"><span class="muted">Cheques a receber</span><b>${money(chqRec)}</b></div>
+  <div class="summary-row"><span class="muted">Cheques a pagar</span><b>${money(chqPag)}</b></div>
+  <div class="summary-row"><span class="muted">Saldo previsto em aberto</span><b>${money(pendingRec - pendingPag)}</b></div></div></div>
+ <div class="card table-card"><div class="section-title"><h2>Próximos lançamentos</h2><small>Datas previstas</small></div>${upcoming()}</div>`;
+}
+
+function upcoming() {
+  const all = [...data.recebimentos.map(x => ({ ...x, kind: 'A receber' })), ...data.pagamentos.map(x => ({ ...x, kind: 'A pagar' }))]
+    .filter(x => x.prevista && !['Recebido', 'Pago', 'Cancelado'].includes(x.status))
+    .sort((a, b) => a.prevista.localeCompare(b.prevista)).slice(0, 6);
+  if (!all.length) return '<div class="empty">Nenhum vencimento em aberto cadastrado.</div>';
+  return `<div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Movimento</th><th>Valor</th><th>Status</th></tr></thead><tbody>${all.map(x => `<tr>
+    <td data-label="Data">${fmt(x.prevista)}</td><td class="wrap" data-label="Descrição">${esc(x.descricao)}</td><td data-label="Movimento">${x.kind}</td>
+    <td data-label="Valor">${money(x.valor)}</td><td data-label="Status">${statusPill(x.status)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function cashflow() {
+  const year = new Date().getFullYear();
+  const rows = Array.from({ length: 12 }, (_, i) => {
+    const key = monthKey(year, i);   // gerado a partir de ano/mês locais
+    const r = sum(data.recebimentos.filter(x => (x.efetiva || '').startsWith(key) && x.status === 'Recebido'));
+    const p = sum(data.pagamentos.filter(x => (x.efetiva || '').startsWith(key) && x.status === 'Pago'));
+    const pr = sum(data.recebimentos.filter(x => (x.prevista || '').startsWith(key) && !['Recebido', 'Cancelado'].includes(x.status)));
+    const pp = sum(data.pagamentos.filter(x => (x.prevista || '').startsWith(key) && !['Pago', 'Cancelado'].includes(x.status)));
+    const name = new Date(year, i, 1).toLocaleDateString('pt-BR', { month: 'long' });
+    return `<tr><td data-label="Mês"><b>${name}</b></td><td class="green" data-label="Entradas realizadas">${money(r)}</td><td class="red" data-label="Saídas realizadas">${money(p)}</td>
+      <td data-label="Saldo realizado">${money(r - p)}</td><td data-label="A receber">${money(pr)}</td><td data-label="A pagar">${money(pp)}</td><td data-label="Saldo previsto">${money(pr - pp)}</td></tr>`;
+  }).join('');
+  return `<div class="card table-card"><div class="section-title"><h2>Fluxo de caixa mensal • ${year}</h2><small>Realizado e previsto</small></div>
+    <div class="table-wrap"><table><thead><tr><th>Mês</th><th>Entradas realizadas</th><th>Saídas realizadas</th><th>Saldo realizado</th><th>A receber</th><th>A pagar</th><th>Saldo previsto</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+// ---------- Aba Dados ----------
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function installHTML() {
+  if (isStandalone() || justInstalled) return `<div class="ok-box">✓ App instalado${justInstalled && !isStandalone() ? '. Abra pelo ícone na tela inicial.' : '.'}</div>`;
+  if (deferredInstall) return `<p>Instale o FluxoPro para abrir pelo ícone, em tela cheia, como um aplicativo.</p><div class="btns"><button type="button" data-action="install">⤓ Instalar app</button></div>`;
+  if (isIOS()) return `<p>No iPhone/iPad, abra este site no <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta) → <b>Adicionar à Tela de Início</b>.</p>`;
+  return `<p>Para instalar, abra o menu do navegador (⋮) e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. Se o app já estiver instalado, abra-o pelo ícone.</p>`;
+}
+
+function dadosPage() {
+  const last = lastBackup();
+  const lastTxt = last ? `${fmtDateTime(last.toISOString())} (há ${plural(daysSince(last), 'dia', 'dias')})` : 'nunca';
+  const n = total(data);
+  const before = readBeforeRestore();
+  const corrupt = lsGet(KEY_CORRUPT);
+  const persistTxt = persisted === true ? '<span class="green">ativado</span>' : persisted === false ? '<span class="yellow">não garantido pelo navegador</span>' : (navigator.storage && navigator.storage.persist) ? 'verificando…' : 'não suportado';
+  return `<div class="dados">
+  <div class="card"><div class="section-title"><h2>Onde ficam os dados</h2></div>
+   <div class="warn-box">Os lançamentos ficam <b>somente neste aparelho</b>, neste navegador. Eles não vão para a internet e não sincronizam com outros aparelhos. <b>Limpar os dados do navegador ou desinstalar o app apaga tudo.</b> Faça backup toda semana.</div>
+   <div class="info-row"><span class="muted">Lançamentos</span><b>${n}</b></div>
+   <div class="info-row"><span class="muted">Recebimentos / Pagamentos / Cheques</span><b>${data.recebimentos.length} / ${data.pagamentos.length} / ${data.cheques.length}</b></div>
+   <div class="info-row"><span class="muted">Último backup</span><b class="${!last || daysSince(last) > BACKUP_DAYS ? 'yellow' : ''}">${lastTxt}</b></div>
+   <div class="info-row"><span class="muted">Proteção contra limpeza automática</span><b>${persistTxt}</b></div></div>
+
+  <div class="card"><div class="section-title"><h2>Backup</h2></div>
+   <p>Baixa um arquivo com todos os lançamentos. No celular, você pode salvar direto no Google Drive, WhatsApp ou e-mail.</p>
+   <div class="btns"><button type="button" data-action="backup">⇩ Baixar backup (.json)</button>
+   <button type="button" class="secondary" data-action="restore">⇧ Restaurar backup</button></div>
+   <p class="small" style="margin:12px 0 0">A restauração substitui os lançamentos atuais pelos do arquivo. Antes disso, uma cópia dos dados atuais é guardada neste aparelho.</p>
+   ${before ? `<div class="btns" style="margin-top:10px"><button type="button" class="secondary" data-action="undo-restore">↺ Voltar para os dados de antes da última restauração (${plural(before.n, 'lançamento', 'lançamentos')}${before.at ? ', ' + esc(fmtDateTime(before.at)) : ''})</button></div>` : ''}</div>
+
+  <div class="card"><div class="section-title"><h2>Planilha</h2></div>
+   <p>Exporta todos os lançamentos para abrir no Excel ou Google Planilhas. A planilha serve para consulta; para restaurar, use o backup .json.</p>
+   <div class="btns"><button type="button" class="secondary" data-action="csv">⇩ Exportar planilha (.csv)</button></div></div>
+
+  <div class="card"><div class="section-title"><h2>Instalar no celular</h2></div>${installHTML()}</div>
+
+  ${corrupt !== null ? `<div class="card"><div class="section-title"><h2>Dados danificados</h2></div>
+   <p>Foi encontrada uma cópia de dados que não puderam ser lidos (${(corrupt.length / 1024).toFixed(1).replace('.', ',')} KB). Baixe o arquivo para tentar recuperá-lo ou descarte a cópia.</p>
+   <div class="btns"><button type="button" class="secondary" data-action="download-corrupt">⇩ Baixar cópia danificada</button><button type="button" class="danger" data-action="discard-corrupt">Descartar cópia</button></div></div>` : ''}
+
+  <div class="card"><div class="section-title"><h2>Apagar tudo</h2></div>
+   <p>Remove todos os lançamentos deste aparelho. Faça um backup antes: não há como desfazer.</p>
+   <div class="btns"><button type="button" class="danger" data-action="wipe" ${n ? '' : 'disabled'}>Apagar todos os lançamentos</button></div></div>
+  </div>`;
+}
+
+// ---------- Modal de lançamento ----------
+function fieldDefs(type) {
+  const isRec = type === 'recebimentos';
+  if (type === 'cheques') return [
+    ['tipo', 'Tipo', 'select', TIPOS_CHEQUE], ['descricao', 'Descrição / favorecido', 'text'], ['numero', 'Número do cheque', 'text'],
+    ['banco', 'Banco', 'text'], ['valor', 'Valor (R$)', 'money'], ['emissao', 'Data de emissão', 'date'], ['vencimento', 'Vencimento', 'date'],
+    ['compensacao', 'Data de compensação', 'date'], ['status', 'Status', 'select', STATUS.cheques]
+  ];
+  return [
+    ['descricao', 'Descrição', 'text'], ['parte', isRec ? 'Cliente / origem' : 'Fornecedor / destino', 'text'], ['categoria', 'Categoria', 'text'],
+    ['valor', 'Valor (R$)', 'money'], ['prevista', 'Data prevista', 'date'], ['efetiva', isRec ? 'Data recebida' : 'Data paga', 'date'],
+    ['forma', 'Forma', 'select', FORMAS], ['status', 'Status', 'select', STATUS[type]]
+  ];
+}
+
+function valueHint(raw) {
+  if (!String(raw ?? '').trim()) return { text: 'Ex.: 1.234,56', bad: false };
+  const v = parseMoney(raw);
+  if (!Number.isFinite(v)) return { text: 'Valor inválido. Use números, por exemplo 1.234,56', bad: true };
+  return { text: '= ' + money(v), bad: false };
+}
+
+function openModal(type, id, prefill) {
+  if (!TABLES.includes(type)) type = TABLES.includes(page) ? page : 'recebimentos';
+  let item = prefill || {};
+  if (id) {
+    item = data[type].find(x => x.id === id);
+    if (!item) { toast('Este lançamento não existe mais. Ele pode ter sido excluído em outra aba.', true); return; }
+  }
+  editing = id ? { type, id } : null;
+  const controls = fieldDefs(type).map(([k, label, t, opts]) => {
+    const fid = 'f_' + k;
+    let ctrl, extra = '';
+    if (t === 'select') {
+      const cur = item[k] ?? '';
+      // Mantém um valor antigo que não está na lista (ex.: forma importada) para não perdê-lo ao salvar.
+      const list = cur && !opts.includes(cur) ? [...opts, cur] : opts;
+      const blank = k === 'forma' ? `<option value="" ${cur ? '' : 'selected'}>—</option>` : '';
+      ctrl = `<select id="${fid}" name="${k}">${blank}${list.map(o => `<option value="${esc(o)}" ${cur === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    } else if (t === 'money') {
+      const h = valueHint(moneyInput(item.valor));
+      ctrl = `<input id="${fid}" name="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(moneyInput(item.valor))}" required aria-describedby="valorHint">`;
+      extra = `<div id="valorHint" class="hint-val${h.bad ? ' bad' : ''}" aria-live="polite">${esc(h.text)}</div>`;
+    } else {
+      ctrl = `<input id="${fid}" name="${k}" type="${t}" value="${esc(item[k] ?? '')}" ${k === 'descricao' ? 'required maxlength="500"' : t === 'text' ? 'maxlength="200"' : ''}>`;
+    }
+    return `<div class="field${k === 'descricao' ? ' full' : ''}"><label for="${fid}">${label}</label>${ctrl}${extra}</div>`;
+  }).join('');
+  const typeSel = id ? '' : `<div class="field"><label for="mType">Tipo de lançamento</label><select id="mType">${TABLES.map(t => `<option value="${t}" ${t === type ? 'selected' : ''}>${TYPE_LABEL[t]}</option>`).join('')}</select></div>`;
+  $('modalRoot').innerHTML = `<div class="modal-back" data-action="backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-head"><h2 id="mTitle">${id ? 'Editar ' + TYPE_LABEL[type].toLowerCase() : 'Novo lançamento'}</h2><button type="button" class="secondary" data-action="close-modal" aria-label="Fechar">✕</button></div>
+    <form id="entryForm" novalidate>${typeSel}<div class="form-grid">${controls}</div>
+    <div class="field"><label for="f_obs">Observações</label><textarea id="f_obs" name="obs" rows="2" maxlength="2000">${esc(item.obs ?? '')}</textarea></div>
+    <div id="modalErr" class="form-msg hidden" role="alert"></div>
+    <div class="modal-actions"><button type="button" class="secondary" data-action="close-modal">Cancelar</button><button type="submit" id="saveBtn">Salvar lançamento</button></div></form></div></div>`;
+  const form = $('entryForm');
+  form.addEventListener('submit', e => submitForm(e, type));
+  if ($('mType')) $('mType').addEventListener('change', e => {
+    const fd = new FormData(form);
+    const v = parseMoney(fd.get('valor'));
+    openModal(e.target.value, null, { descricao: fd.get('descricao'), valor: Number.isFinite(v) ? v : '', obs: fd.get('obs') });
+  });
+  $('f_valor').addEventListener('input', e => {
+    const h = valueHint(e.target.value), el = $('valorHint');
+    el.textContent = h.text; el.classList.toggle('bad', h.bad);
+  });
+  // Ao marcar como Recebido/Pago/Compensado, preenche a data com hoje se estiver vazia.
+  $('f_status').addEventListener('change', e => {
+    const [doneStatus, dateField] = DONE[type];
+    const d = $('f_' + dateField);
+    if (e.target.value === doneStatus && d && !d.value) { d.value = today(); toast(`Data preenchida com hoje (${fmt(today())}). Altere se precisar.`); }
+  });
+  // Botão voltar do Android fecha o modal em vez de trocar de aba.
+  if (!(history.state && history.state.modal)) history.pushState({ modal: true }, '');
+  if (window.matchMedia('(min-width: 761px)').matches) setTimeout(() => form.querySelector('input')?.focus(), 30);
+}
+
+function closeModal(fromHistory) {
+  if (!$('modalRoot').firstChild) return;
+  $('modalRoot').innerHTML = ''; editing = null;
+  if (!fromHistory && history.state && history.state.modal) history.back();
+}
+function modalError(msg) { const el = $('modalErr'); if (!el) return toast(msg, true); el.textContent = msg; el.classList.remove('hidden'); el.scrollIntoView({ block: 'nearest' }); }
+
+function buildPayload(type, fd) {
+  const out = {};
+  for (const k of FIELDS[type]) {
+    const raw = fd.get(k);
+    if (k === 'valor') { out.valor = parseMoney(raw); continue; }
+    const v = String(raw ?? '').trim();
+    if (DATE_FIELDS.has(k)) out[k] = isDate(v) ? v : null;
+    else out[k] = v === '' && k !== 'descricao' ? null : v;
+  }
+  const [doneStatus, dateField] = DONE[type];
+  if (out.status === doneStatus && !out[dateField]) out[dateField] = today();   // senão não entra no gráfico/fluxo
+  return out;
+}
+
+function submitForm(e, type) {
+  e.preventDefault();
+  const payload = buildPayload(type, new FormData(e.target));
+  if (!payload.descricao) return modalError('Preencha a descrição.');
+  if (!Number.isFinite(payload.valor)) return modalError('Valor inválido. Use números, por exemplo 1.234,56.');
+  if (payload.valor <= 0) return modalError('Informe um valor maior que zero.');
+  if (payload.valor >= 1e10) return modalError('Valor muito alto.');
+  const now = new Date().toISOString();
+  const wasEditing = editing;
+  let next;
+  if (wasEditing) {
+    const cur = data[type].find(x => x.id === wasEditing.id);
+    if (!cur) return modalError('Este lançamento foi excluído em outra aba. Feche e cadastre de novo se precisar.');
+    next = withList(type, data[type].map(x => x.id === wasEditing.id ? { ...x, ...payload, updated_at: now } : x));
+  } else {
+    next = withList(type, [{ id: newId(), ...payload, created_at: now, updated_at: now }, ...data[type]]);
+  }
+  const err = persist(next);
+  if (err) return modalError('Não foi possível salvar: ' + err);   // modal continua aberto, nada mudou
+  closeModal();
+  render();
+  toast(wasEditing ? 'Lançamento atualizado com sucesso.' : 'Lançamento salvo com sucesso.');
+}
+
+function deleteEntry(type, id) {
+  const item = data[type].find(x => x.id === id);
+  if (!item) return;
+  if (!confirm(`Excluir o lançamento "${item.descricao}"?`)) return;
+  const err = persist(withList(type, data[type].filter(x => x.id !== id)));
+  if (err) return toast('Não foi possível excluir: ' + err, true);
+  render();
+  toast('Lançamento excluído.');
+}
+
+// ---------- Arquivos: download / compartilhar ----------
+function download(name, content, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const isMobile = () => window.matchMedia('(pointer: coarse)').matches || /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+const stamp = () => { const d = new Date(); return `${ymd(d)}_${pad(d.getHours())}${pad(d.getMinutes())}`; };
+
+/** Retorna 'shared', 'downloaded' ou 'cancelled'. */
+async function saveFile(name, content, mime) {
+  if (isMobile() && navigator.share && navigator.canShare && typeof File === 'function') {
+    // O Chrome do Android não compartilha .json; nesse caso tenta como .txt (o conteúdo é o mesmo).
+    const candidates = [new File([content], name, { type: mime })];
+    if (/\.json$/.test(name)) candidates.push(new File([content], name.replace(/\.json$/, '.txt'), { type: 'text/plain' }));
+    const file = candidates.find(f => { try { return navigator.canShare({ files: [f] }); } catch { return false; } });
+    if (file) {
+      try { await navigator.share({ files: [file], title: 'Backup FluxoPro' }); return 'shared'; }
+      catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; /* outros erros: baixa normalmente */ }
+    }
+  }
+  download(name, content, mime);
+  return 'downloaded';
+}
+
+async function doBackup() {
+  const backup = {
+    app: 'FluxoPro', formato: 2, exportado_em: new Date().toISOString(),
+    totais: Object.fromEntries(TABLES.map(t => [t, data[t].length])),
+    recebimentos: data.recebimentos, pagamentos: data.pagamentos, cheques: data.cheques
+  };
+  const res = await saveFile(`fluxopro_backup_${stamp()}.json`, JSON.stringify(backup, null, 2), 'application/json');
+  if (res === 'cancelled') return toast('Backup cancelado. Nenhum arquivo foi salvo.', true);
+  const err = lsSet(KEY_LAST_BACKUP, new Date().toISOString());
+  toast((res === 'shared' ? 'Backup enviado.' : 'Backup baixado. Guarde o arquivo em local seguro.') + (err ? ' (Não foi possível registrar a data do backup.)' : ''));
+  render();
+}
+
+function exportCSV() {
+  const cols = [
+    ['Registro', (x, t) => TYPE_LABEL[t]], ['ID', x => x.id], ['Descrição', x => x.descricao], ['Cliente/fornecedor', x => x.parte],
+    ['Tipo do cheque', x => x.tipo], ['Categoria', x => x.categoria], ['Valor', x => num(x.valor).toFixed(2).replace('.', ',')],
+    ['Data prevista', x => fmtD(x.prevista)], ['Data efetiva', x => fmtD(x.efetiva)], ['Forma', x => x.forma], ['Número do cheque', x => x.numero],
+    ['Banco', x => x.banco], ['Data de emissão', x => fmtD(x.emissao)], ['Vencimento', x => fmtD(x.vencimento)],
+    ['Data de compensação', x => fmtD(x.compensacao)], ['Status', x => x.status || 'Pendente'], ['Observações', x => x.obs],
+    ['Criado em', x => fmtDateTime(x.created_at)], ['Atualizado em', x => fmtDateTime(x.updated_at)]
+  ];
+  function fmtD(v) { return isDate(v) ? fmt(v) : ''; }
+  const cell = v => {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // proteção contra CSV injection (fórmulas no Excel)
+    return '"' + s.replaceAll('"', '""') + '"';
+  };
+  const lines = [cols.map(c => cell(c[0])).join(';')];
+  for (const t of TABLES) for (const x of data[t]) lines.push(cols.map(c => cell(c[1](x, t))).join(';'));
+  download(`fluxopro_planilha_${stamp()}.csv`, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast('Planilha exportada.');
+}
+
+// ---------- Restauração ----------
+function readBeforeRestore() {
+  const raw = lsGet(KEY_BEFORE_RESTORE);
+  if (!raw) return null;
+  try { const o = JSON.parse(raw); if (!looksLikeData(o)) return null; const d = normalizeData(o).data; return { data: d, n: total(d), at: o.salvo_em }; } catch { return null; }
+}
+
+/** Substitui os dados atuais, guardando antes uma cópia em KEY_BEFORE_RESTORE. */
+function replaceAll(next) {
+  if (blockSave) return blockSave;
+  const copyErr = lsSet(KEY_BEFORE_RESTORE, JSON.stringify({ versao: 2, salvo_em: new Date().toISOString(), recebimentos: data.recebimentos, pagamentos: data.pagamentos, cheques: data.cheques }));
+  if (copyErr) return 'Não foi possível guardar a cópia dos dados atuais (' + copyErr + '). Nada foi alterado.';
+  return persist(next);
+}
+
+async function restoreFromFile(file) {
+  let text;
+  try { text = await file.text(); } catch { return toast('Não foi possível ler o arquivo.', true); }
+  let obj;
+  try { obj = JSON.parse(text.replace(/^﻿/, '')); } catch { return toast('Este arquivo não é um backup válido do FluxoPro (JSON ilegível).', true); }
+  if (!looksLikeData(obj)) return toast('Este arquivo não parece um backup do FluxoPro: não há recebimentos, pagamentos nem cheques nele.', true);
+  const { data: next, skipped } = normalizeData(obj);
+  const cur = total(data), inc = total(next);
+  const msg = `Substituir ${plural(cur, 'lançamento atual', 'lançamentos atuais')} por ${inc} do arquivo?\n\n` +
+    `Arquivo: ${next.recebimentos.length} recebimento(s), ${next.pagamentos.length} pagamento(s), ${next.cheques.length} cheque(s).` +
+    (skipped ? `\n${skipped} item(ns) inválido(s) serão ignorados.` : '') +
+    `\n\nOs dados atuais ficarão guardados e poderão ser recuperados na aba Dados.`;
+  if (!confirm(msg)) return;
+  const err = replaceAll(next);
+  if (err) return toast('Restauração não concluída: ' + err, true);
+  render();
+  toast(`Backup restaurado: ${plural(inc, 'lançamento', 'lançamentos')}.`);
+}
+
+function undoRestore() {
+  const before = readBeforeRestore();
+  if (!before) return toast('Não há cópia anterior guardada.', true);
+  if (!confirm(`Voltar para os dados de antes da última restauração (${plural(before.n, 'lançamento', 'lançamentos')})?\n\nOs ${plural(total(data), 'lançamento atual', 'lançamentos atuais')} ficarão guardados no lugar dela.`)) return;
+  const err = replaceAll(before.data);
+  if (err) return toast(err, true);
+  render();
+  toast('Dados anteriores recuperados.');
+}
+
+function wipeAll() {
+  const n = total(data);
+  if (!n) return;
+  const last = lastBackup();
+  const typed = prompt(`Isto apaga os ${n} lançamentos deste aparelho e NÃO pode ser desfeito.\n` +
+    (last ? `Último backup: ${fmtDateTime(last.toISOString())}.` : 'Você ainda não fez nenhum backup!') + `\n\nPara confirmar, digite APAGAR:`);
+  if (typed === null) return;
+  if (typed.trim().toUpperCase() !== 'APAGAR') return toast('Texto diferente de APAGAR. Nada foi apagado.', true);
+  const err = persist(emptyData());
+  if (err) return toast('Não foi possível apagar: ' + err, true);
+  render();
+  toast('Todos os lançamentos foram apagados.');
+}
+
+// ---------- Sincronização entre abas ----------
+function onStorage(e) {
+  if (e.storageArea !== localStorage) return;
+  if (e.key === KEY || e.key === null) {
+    const r = readStore();
+    if (r.state === 'ok') data = r.data;
+    else if (r.state === 'missing') data = emptyData();
+    else return;   // ilegível: mantém o que está na tela
+    if (editing && !data[editing.type].some(x => x.id === editing.id)) {
+      closeModal(); toast('Este lançamento foi excluído em outra aba.', true);
+    }
+    render();
+  } else if (e.key === KEY_LAST_BACKUP || e.key === KEY_BEFORE_RESTORE || e.key === KEY_CORRUPT) {
+    render();
+  }
+}
+
+// ---------- PWA ----------
+function setupPWA() {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker não registrado:', err));
+  }
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstall = e;
+    if (page === 'dados') render();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null; justInstalled = true;
+    if (page === 'dados') render();
+    toast('App instalado!');
+  });
+}
+
+async function promptInstall() {
+  if (!deferredInstall) return;
+  const ev = deferredInstall;
+  deferredInstall = null;
+  ev.prompt();
+  try { const c = await ev.userChoice; if (c && c.outcome === 'accepted') justInstalled = true; } catch { /* ignora */ }
+  if (page === 'dados') render();
+}
+
+// ---------- Eventos ----------
+function bindEvents() {
+  document.addEventListener('click', e => {
+    const nav = e.target.closest('[data-page]');
+    if (nav) { goTo(nav.dataset.page); return; }
+    const el = e.target.closest('[data-action]');
+    if (!el || el.disabled) return;
+    const a = el.dataset.action;
+    if (a === 'backdrop') { if (e.target === el) closeModal(); return; }
+    if (a === 'close-modal') return closeModal();
+    if (a === 'close-banner') return $('corruptBar').classList.add('hidden');
+    if (a === 'new') return openModal(el.dataset.type);
+    if (a === 'edit') return openModal(el.dataset.type, el.dataset.id);
+    if (a === 'del') return deleteEntry(el.dataset.type, el.dataset.id);
+    if (a === 'goto-dados') return goTo('dados');
+    if (a === 'backup') return doBackup();
+    if (a === 'csv') return exportCSV();
+    if (a === 'restore') { $('restoreFile').value = ''; return $('restoreFile').click(); }
+    if (a === 'undo-restore') return undoRestore();
+    if (a === 'wipe') return wipeAll();
+    if (a === 'install') return promptInstall();
+    if (a === 'download-corrupt') { const raw = lsGet(KEY_CORRUPT); if (raw !== null) download(`fluxopro_dados_danificados_${stamp()}.txt`, raw, 'text/plain'); return; }
+    if (a === 'discard-corrupt') {
+      if (!confirm('Descartar a cópia dos dados danificados? Ela não poderá ser recuperada.')) return;
+      try { localStorage.removeItem(KEY_CORRUPT); } catch { /* ignora */ }
+      return render();
+    }
+  });
+  $('restoreFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) restoreFromFile(f); });
+  document.addEventListener('input', e => {
+    if (e.target.id === 'search') { filters.q = e.target.value; render(); }
+  });
+  document.addEventListener('change', e => {
+    if (e.target.id === 'statusFilter') { filters.status = e.target.value; render(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('modalRoot').firstChild) closeModal(); });
+  $('newBtn').addEventListener('click', () => openModal(page));
+  $('fab').addEventListener('click', () => openModal(page));
+  window.addEventListener('hashchange', () => { const p = pageFromHash(); if (p !== page) showPage(p); });
+  window.addEventListener('popstate', () => { if ($('modalRoot').firstChild && !(history.state && history.state.modal)) closeModal(true); });
+  window.addEventListener('storage', onStorage);
+  window.matchMedia('(display-mode: standalone)').addEventListener?.('change', () => { if (page === 'dados') render(); });
+}
+
+// ---------- Inicialização ----------
+function boot() {
+  $('today').textContent = new Date().toLocaleDateString('pt-BR');
+  bindEvents();
+  setupPWA();
+  loadAtStartup();
+  // Se a página recarregou com o "estado do modal" no histórico, descarta-o.
+  if (history.state && history.state.modal) history.replaceState(null, '');
+  page = pageFromHash();
+  showPage(page);
+  askPersist();
+}
+
+boot();
+</script>
+</body>
+</html>

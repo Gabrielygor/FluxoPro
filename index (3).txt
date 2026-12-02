@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FluxoPro | Gestão Financeira</title>
+<style>
+:root{--bg:#090e18;--panel:#111a2a;--panel2:#152238;--line:#24344d;--text:#edf4ff;--muted:#91a2bc;--blue:#3185ff;--cyan:#26c6da;--green:#21c58a;--red:#ff657a;--yellow:#f5bd4f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:650}button.secondary{background:#20314b;color:#dce9ff;border:1px solid #304765}button.danger{background:#492332;color:#ffb6c0;border:1px solid #6c3043}.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 20%,#15345a 0,#090e18 55%)}.login{width:min(420px,100%);background:#111a2a;border:1px solid #2a3e5d;border-radius:18px;padding:30px;box-shadow:0 24px 80px #0008}.brand{display:flex;gap:12px;align-items:center;font-size:21px;font-weight:800;letter-spacing:.2px}.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#3185ff,#26c6da);display:grid;place-items:center;font-weight:900;color:#06111f}.muted{color:var(--muted)}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:12px;color:#a9bad2;font-weight:650}.field input,.field select,.field textarea{width:100%;background:#0b1422;border:1px solid #2b3d57;border-radius:8px;padding:11px;color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}.login button{width:100%;margin-top:8px}.hint{font-size:12px;line-height:1.5;color:#9aacc5;margin-top:15px}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{background:#0d1523;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:25px}.sidebar .brand{padding:0 8px}.nav{display:grid;gap:6px}.nav button{background:transparent;color:#9eafc8;text-align:left;padding:12px;border-radius:9px;font-weight:600}.nav button.active,.nav button:hover{background:#172944;color:#fff}.nav button span{display:inline-block;width:25px}.side-bottom{margin-top:auto;color:#8192aa;font-size:12px;padding:10px}
+main{padding:28px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}.top h1{font-size:25px;margin:0 0 5px}.top p{margin:0;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card{background:linear-gradient(145deg,#131f32,#101827);border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}.kpi-label{font-size:12px;color:var(--muted);margin-bottom:10px}.kpi{font-size:24px;font-weight:800;letter-spacing:-.5px}.kpi-sub{font-size:11px;color:#8da1bd;margin-top:7px}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:#69a9ff}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.section-title h2{font-size:15px;margin:0}.section-title small{color:var(--muted)}.bars{height:210px;display:flex;align-items:end;gap:12px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.bar-group{flex:1;display:flex;gap:4px;align-items:end;justify-content:center;height:100%;position:relative}.bar{width:35%;max-width:26px;border-radius:5px 5px 0 0;background:var(--blue);min-height:2px}.bar.out{background:#e45c77}.bar-label{position:absolute;bottom:-23px;font-size:10px;color:var(--muted)}.legend{display:flex;gap:16px;margin-top:30px;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.table-card{margin-top:15px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:12px 10px;border-bottom:1px solid #223149;text-align:left;white-space:nowrap}th{font-size:11px;color:#93a7c3;font-weight:700}td{font-size:12px}tbody tr:hover{background:#ffffff08}.pill{padding:5px 8px;border-radius:20px;font-size:10px;font-weight:750;background:#24344d;color:#c5d5eb}.pill.Pago,.pill.Recebido,.pill.Compensado{background:#123c34;color:#65e4b2}.pill.Pendente{background:#463719;color:#ffd36f}.pill.Atrasado,.pill.Devolvido{background:#482330;color:#ff9eae}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}.toolbar input,.toolbar select{background:#0d1726;border:1px solid #2b3d57;border-radius:8px;padding:9px;color:#eaf2ff}.toolbar input{min-width:190px}.empty{text-align:center;padding:35px;color:var(--muted)}
+.modal-back{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:15px;z-index:5}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#111c2d;border:1px solid #304663;border-radius:15px;padding:22px;box-shadow:0 20px 80px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal-head h2{margin:0;font-size:18px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal-actions{display:flex;justify-content:end;gap:8px;margin-top:15px}.toast{position:fixed;right:20px;bottom:20px;background:#153d35;color:#8df0c7;border:1px solid #267c65;padding:12px 16px;border-radius:10px;z-index:10}
+footer.note{margin-top:18px;font-size:11px;color:#7588a4;line-height:1.5}
+@media(max-width:950px){.app{grid-template-columns:1fr}.sidebar{padding:12px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}.sidebar .brand{padding:5px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px}.side-bottom{display:none}main{padding:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.grid{gap:9px}.card{padding:13px}.kpi{font-size:19px}.form-grid{grid-template-columns:1fr}.actions{width:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<section id="loginScreen" class="login-wrap">
+ <div class="login">
+  <div class="brand"><div class="logo">F</div><div>Fluxo<span style="color:#56a4ff">Pro</span><div class="muted" style="font-size:11px;font-weight:500">GESTÃO FINANCEIRA</div></div></div>
+  <h2 style="margin:28px 0 5px">Acesse sua empresa</h2><p class="muted" style="margin-top:0">Entre para acompanhar seu financeiro.</p>
+  <div class="field"><label>Usuário</label><input id="user" value="admin" autocomplete="username"></div>
+  <div class="field"><label>Senha</label><input id="pass" type="password" placeholder="Digite sua senha" autocomplete="current-password"></div>
+  <button onclick="login()">Entrar no sistema</button>
+  <div class="hint">Demonstração local: usuário <b>admin</b> e senha <b>1234</b>.<br>Esta tela é apenas uma demonstração; não use dados reais ou senhas pessoais nesta versão.</div>
+ </div>
+</section>
+<div id="app" class="app hidden">
+ <aside class="sidebar">
+  <div class="brand"><div class="logo">F</div><div>Fluxo<span style="color:#56a4ff">Pro</span><div class="muted" style="font-size:10px;font-weight:500">GESTÃO FINANCEIRA</div></div></div>
+  <nav class="nav">
+   <button class="active" data-page="dashboard" onclick="navigate('dashboard',this)"><span>▦</span> Visão geral</button>
+   <button data-page="recebimentos" onclick="navigate('recebimentos',this)"><span>↙</span> Recebimentos</button>
+   <button data-page="pagamentos" onclick="navigate('pagamentos',this)"><span>↗</span> Pagamentos</button>
+   <button data-page="cheques" onclick="navigate('cheques',this)"><span>▤</span> Cheques</button>
+   <button data-page="fluxo" onclick="navigate('fluxo',this)"><span>⌁</span> Fluxo de caixa</button>
+  </nav>
+  <div class="side-bottom">Empresa • Ambiente de demonstração<br><span id="today"></span></div>
+ </aside>
+ <main>
+  <div class="top"><div><h1 id="pageTitle">Visão geral</h1><p id="pageSub">Acompanhe a saúde financeira da sua empresa.</p></div><div class="actions"><button class="secondary" onclick="exportCSV()">⇩ Exportar dados</button><button onclick="openModal()">＋ Novo lançamento</button></div></div>
+  <div id="content"></div>
+  <footer class="note">Os dados desta demonstração ficam salvos somente neste navegador (armazenamento local). Para uso empresarial real com acesso online, múltiplos usuários e login seguro, é necessário conectar um servidor, banco de dados e autenticação.</footer>
+ </main>
+</div>
+<div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
+<script>
+const KEY='fluxopro_demo_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"recebimentos":[],"pagamentos":[],"cheques":[]}');
+let page='dashboard', editRef=null;
+const money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+function login(){if(document.getElementById('user').value==='admin'&&document.getElementById('pass').value==='1234'){document.getElementById('loginScreen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render()}else alert('Usuário ou senha incorretos.')}
+document.getElementById('pass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+document.getElementById('today').textContent=new Date().toLocaleDateString('pt-BR');
+function navigate(p,el){page=p;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');render()}
+function totals(kind){return data[kind].reduce((s,x)=>s+Number(x.valor||0),0)}
+function openModal(kind=page,idx=null){
+ let type=kind==='dashboard'||kind==='fluxo'?'recebimentos':kind;editRef=idx===null?null:{type,idx};
+ const isCheque=type==='cheques', isRec=type==='recebimentos';
+ const item=idx===null?{}:data[type][idx];
+ const fields=isCheque?[
+ ['tipo','Tipo','select',['A receber','A pagar']],['descricao','Descrição / favorecido','text'],['numero','Número do cheque','text'],['banco','Banco','text'],['valor','Valor (R$)','number'],['emissao','Data de emissão','date'],['vencimento','Vencimento','date'],['compensacao','Data de compensação','date'],['status','Status','select',['Pendente','Compensado','Devolvido','Cancelado']]
+ ]:[
+ ['descricao','Descrição','text'],['parte',isRec?'Cliente / origem':'Fornecedor / destino','text'],['categoria','Categoria','text'],['valor','Valor (R$)','number'],['prevista','Data prevista','date'],[isRec?'efetiva':'efetiva',isRec?'Data recebida':'Data paga','date'],['forma','Forma','select',['Pix','Dinheiro','Cartão','Transferência','Boleto','Cheque','Outro']],['status','Status','select',isRec?['Pendente','Recebido','Atrasado','Cancelado']:['Pendente','Pago','Atrasado','Cancelado']]
+ ];
+ const controls=fields.map(([k,l,t,opts])=>`<div class="field"><label>${l}</label>${t==='select'?`<select name="${k}">${opts.map(o=>`<option ${item[k]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${k}" type="${t}" ${k==='valor'?'step="0.01" min="0"':''} value="${item[k]??''}" ${k==='descricao'?'required':''}></div>`}`).join('');
+ document.getElementById('modalRoot').innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2>${idx===null?'Novo lançamento':'Editar lançamento'}</h2><button class="secondary" onclick="closeModal()">✕</button></div><form onsubmit="submitForm(event,'${type}')"><div class="form-grid">${controls}</div><div class="field"><label>Observações</label><textarea name="obs" rows="2">${item.obs||''}</textarea></div><div class="modal-actions"><button type="button" class="secondary" onclick="closeModal()">Cancelar</button><button type="submit">Salvar lançamento</button></div></form></div></div>`;
+}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+function submitForm(e,type){e.preventDefault();const obj=Object.fromEntries(new FormData(e.target).entries());obj.valor=Number(obj.valor||0);if(editRef)data[type][editRef.idx]=obj;else data[type].unshift(obj);save();closeModal();render();toast('Lançamento salvo com sucesso.')}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2300)}
+function del(type,i){if(confirm('Excluir este lançamento?')){data[type].splice(i,1);save();render()}}
+function edit(type,i){openModal(type,i)}
+function statusClass(s){return s||'Pendente'}
+function listPage(type){
+ const isC=type==='cheques', arr=data[type], title=type==='recebimentos'?'Recebimentos':type==='pagamentos'?'Pagamentos':'Cheques';
+ let rows=arr.map((x,i)=>`<tr><td>${x.descricao||'—'}</td><td>${x.parte||x.tipo||'—'}</td><td>${money(x.valor)}</td><td>${fmt(x.prevista||x.vencimento)}</td><td><span class="pill ${statusClass(x.status)}">${x.status||'Pendente'}</span></td><td><button class="secondary" onclick="edit('${type}',${i})">Editar</button> <button class="danger" onclick="del('${type}',${i})">Excluir</button></td></tr>`).join('');
+ return `<div class="card table-card"><div class="toolbar"><input id="search" placeholder="Buscar lançamento..." oninput="filterRows()"><select id="statusFilter" onchange="filterRows()"><option value="">Todos os status</option>${['Pendente','Recebido','Pago','Atrasado','Compensado','Devolvido','Cancelado'].map(x=>`<option>${x}</option>`).join('')}</select><button onclick="openModal('${type}')">＋ Adicionar</button></div><div class="table-wrap"><table><thead><tr><th>Descrição</th><th>${isC?'Tipo':'Pessoa / origem'}</th><th>Valor</th><th>Data</th><th>Status</th><th>Ações</th></tr></thead><tbody id="rows">${rows||'<tr><td colspan="6" class="empty">Nenhum lançamento cadastrado.</td></tr>'}</tbody></table></div></div>`;
+}
+function filterRows(){let q=document.getElementById('search').value.toLowerCase(),s=document.getElementById('statusFilter').value;document.querySelectorAll('#rows tr').forEach(r=>{r.style.display=(r.innerText.toLowerCase().includes(q)&&(!s||r.innerText.includes(s)))?'':'none'})}
+function dashboard(){
+ const rec=totals('recebimentos'),pag=totals('pagamentos'),pendingRec=data.recebimentos.filter(x=>['Pendente','Atrasado'].includes(x.status||'Pendente')).reduce((s,x)=>s+x.valor,0),pendingPag=data.pagamentos.filter(x=>['Pendente','Atrasado'].includes(x.status||'Pendente')).reduce((s,x)=>s+x.valor,0);
+ const received=data.recebimentos.filter(x=>x.status==='Recebido').reduce((s,x)=>s+x.valor,0),paid=data.pagamentos.filter(x=>x.status==='Pago').reduce((s,x)=>s+x.valor,0);
+ let months=Array.from({length:6},(_,i)=>{let d=new Date();d.setMonth(d.getMonth()-5+i);let key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');let r=data.recebimentos.filter(x=>(x.efetiva||'').startsWith(key)&&x.status==='Recebido').reduce((s,x)=>s+x.valor,0);let p=data.pagamentos.filter(x=>(x.efetiva||'').startsWith(key)&&x.status==='Pago').reduce((s,x)=>s+x.valor,0);return {label:d.toLocaleDateString('pt-BR',{month:'short'}),r,p}});
+ let max=Math.max(1,...months.flatMap(x=>[x.r,x.p]));
+ return `<div class="grid">
+ <div class="card"><div class="kpi-label">A receber (em aberto)</div><div class="kpi blue">${money(pendingRec)}</div><div class="kpi-sub">Valores pendentes ou atrasados</div></div>
+ <div class="card"><div class="kpi-label">Recebido</div><div class="kpi green">${money(received)}</div><div class="kpi-sub">Total marcado como recebido</div></div>
+ <div class="card"><div class="kpi-label">A pagar (em aberto)</div><div class="kpi yellow">${money(pendingPag)}</div><div class="kpi-sub">Contas pendentes ou atrasadas</div></div>
+ <div class="card"><div class="kpi-label">Pago</div><div class="kpi red">${money(paid)}</div><div class="kpi-sub">Total marcado como pago</div></div></div>
+ <div class="two"><div class="card"><div class="section-title"><h2>Movimentação realizada</h2><small>Últimos 6 meses</small></div><div class="bars">${months.map(m=>`<div class="bar-group"><div class="bar" style="height:${m.r/max*85}%"></div><div class="bar out" style="height:${m.p/max*85}%"></div><span class="bar-label">${m.label}</span></div>`).join('')}</div><div class="legend"><span><i class="dot" style="background:#3185ff"></i>Entradas</span><span><i class="dot" style="background:#e45c77"></i>Saídas</span></div></div>
+ <div class="card"><div class="section-title"><h2>Resumo do caixa</h2><small>Acumulado cadastrado</small></div><div style="font-size:12px;color:var(--muted)">Saldo realizado</div><div class="kpi ${(received-paid)>=0?'green':'red'}" style="font-size:29px;margin:8px 0 20px">${money(received-paid)}</div><div style="display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)"><span class="muted">Cheques a receber</span><b>${money(data.cheques.filter(x=>x.tipo==='A receber'&&x.status==='Pendente').reduce((s,x)=>s+x.valor,0))}</b></div><div style="display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)"><span class="muted">Cheques a pagar</span><b>${money(data.cheques.filter(x=>x.tipo==='A pagar'&&x.status==='Pendente').reduce((s,x)=>s+x.valor,0))}</b></div><div style="display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)"><span class="muted">Saldo previsto em aberto</span><b>${money(pendingRec-pendingPag)}</b></div></div></div>
+ <div class="card table-card"><div class="section-title"><h2>Próximos lançamentos</h2><small>Datas previstas</small></div>${upcoming()}</div>`;
+}
+function upcoming(){let all=[...data.recebimentos.map(x=>({...x,kind:'A receber'})),...data.pagamentos.map(x=>({...x,kind:'A pagar'}))].filter(x=>x.prevista&&x.status!=='Recebido'&&x.status!=='Pago'&&x.status!=='Cancelado').sort((a,b)=>a.prevista.localeCompare(b.prevista)).slice(0,6);return all.length?`<div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Movimento</th><th>Valor</th><th>Status</th></tr></thead><tbody>${all.map(x=>`<tr><td>${fmt(x.prevista)}</td><td>${x.descricao}</td><td>${x.kind}</td><td>${money(x.valor)}</td><td><span class="pill ${x.status||'Pendente'}">${x.status||'Pendente'}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum vencimento em aberto cadastrado.</div>'}
+function cashflow(){let rows=Array.from({length:12},(_,i)=>{let d=new Date(new Date().getFullYear(),i,1),key=d.toISOString().slice(0,7);let r=data.recebimentos.filter(x=>(x.efetiva||'').startsWith(key)&&x.status==='Recebido').reduce((s,x)=>s+x.valor,0),p=data.pagamentos.filter(x=>(x.efetiva||'').startsWith(key)&&x.status==='Pago').reduce((s,x)=>s+x.valor,0),pr=data.recebimentos.filter(x=>(x.prevista||'').startsWith(key)&&!['Recebido','Cancelado'].includes(x.status)).reduce((s,x)=>s+x.valor,0),pp=data.pagamentos.filter(x=>(x.prevista||'').startsWith(key)&&!['Pago','Cancelado'].includes(x.status)).reduce((s,x)=>s+x.valor,0);return `<tr><td>${d.toLocaleDateString('pt-BR',{month:'long'})}</td><td class="green">${money(r)}</td><td class="red">${money(p)}</td><td>${money(r-p)}</td><td>${money(pr)}</td><td>${money(pp)}</td><td>${money(pr-pp)}</td></tr>`}).join('');
+ return `<div class="card table-card"><div class="section-title"><h2>Fluxo de caixa mensal • ${new Date().getFullYear()}</h2><small>Realizado e previsto</small></div><div class="table-wrap"><table><thead><tr><th>Mês</th><th>Entradas realizadas</th><th>Saídas realizadas</th><th>Saldo realizado</th><th>A receber</th><th>A pagar</th><th>Saldo previsto</th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+function render(){let titles={dashboard:['Visão geral','Acompanhe a saúde financeira da sua empresa.'],recebimentos:['Recebimentos','Controle de valores a receber e recebidos.'],pagamentos:['Pagamentos','Controle de contas a pagar e pagamentos realizados.'],cheques:['Cheques','Acompanhe cheques recebidos, emitidos e compensados.'],fluxo:['Fluxo de caixa','Compare entradas e saídas realizadas e previstas por mês.']};document.getElementById('pageTitle').textContent=titles[page][0];document.getElementById('pageSub').textContent=titles[page][1];document.getElementById('content').innerHTML=page==='dashboard'?dashboard():page==='fluxo'?cashflow():listPage(page)}
+function exportCSV(){let rows=[['Tipo','Descrição','Pessoa/Tipo','Valor','Data prevista/vencimento','Data efetiva/compensação','Status']];for(let k of ['recebimentos','pagamentos','cheques'])data[k].forEach(x=>rows.push([k,x.descricao||'',x.parte||x.tipo||'',x.valor||0,x.prevista||x.vencimento||'',x.efetiva||x.compensacao||'',x.status||'Pendente']));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='relatorio_fluxopro.csv';a.click();URL.revokeObjectURL(a.href);toast('Relatório exportado.')}
+</script>
+</body></html>
